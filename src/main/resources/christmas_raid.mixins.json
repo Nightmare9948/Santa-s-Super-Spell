@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.christmasraid.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": ["BrewingMixin"],
+  "client": ["CameraMixin", "CutsceneRenderMixin", "CutsceneHudMixin", "MouseMixin", "FovMixin", "InputMixin", "ClientActionMixin", "SoundDuckingMixin", "UseItemMixin", "HolidayItemRendererMixin"],
+  "injectors": {"defaultRequire": 1}
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "santas_super_spell",
+  "provides": ["christmas_raid"],
+  "version": "${version}",
+  "name": "圣诞奇袭-Santa's Super Spell",
+  "description": "酿造法术瓶，呼叫圣诞老人和驯鹿雪车。",
+  "authors": ["nightmare9948"],
+  "license": "MIT",
+  "icon": "assets/christmas_raid/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.christmasraid.Raid"],
+    "client": ["com.christmasraid.client.RaidClient"],
+    "modmenu": ["com.christmasraid.client.RaidModMenu"]
+  },
+  "mixins": ["christmas_raid.mixins.json"],
+  "depends": {"fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*"},
+  "suggests": {"modmenu": "*"}
+}

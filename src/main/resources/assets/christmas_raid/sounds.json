@@ -1,0 +1,77 @@
+{
+  "sleigh_jingle": {
+    "sounds": [
+      {
+        "name": "minecraft:block.note_block.bell",
+        "type": "event"
+      }
+    ]
+  },
+  "reindeer_run": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.horse.gallop",
+        "type": "event"
+      }
+    ]
+  },
+  "sleigh_whoosh": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.firework_rocket.launch",
+        "type": "event"
+      }
+    ]
+  },
+  "gift_drop": {
+    "sounds": [
+      {
+        "name": "minecraft:block.snow.place",
+        "type": "event"
+      }
+    ]
+  },
+  "gift_fall_whistle": {
+    "subtitle": "subtitles.christmas_raid.gift_fall_whistle",
+    "sounds": ["christmas_raid:gift_fall_whistle"]
+  },
+  "gift_explode": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.generic.explode",
+        "type": "event"
+      }
+    ]
+  },
+  "cooldown_deny": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "map_deny": {
+    "sounds": [
+      {
+        "name": "minecraft:block.wood.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "map_mark_ding": {
+    "sounds": [
+      "christmas_raid:map_mark_ding"
+    ]
+  },
+  "throw_shatter_dingdang": {
+    "sounds": [
+      "christmas_raid:throw_shatter_dingdang"
+    ]
+  },
+  "sleigh_melody_christmas": {
+    "sounds": [
+      "christmas_raid:sleigh_melody_christmas"
+    ]
+  }
+}
