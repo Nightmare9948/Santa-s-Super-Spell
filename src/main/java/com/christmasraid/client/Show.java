@@ -20,6 +20,8 @@ public final class Show {
     private static final int TRANSITION=8;
     private static final List<Run> RUNS=new ArrayList<>();
     private static final SleighModel MODEL=new SleighModel();
+    private static final RenderLayer SLEIGH=RenderLayer.getEntityCutoutNoCull(Raid.id("textures/entity/sleigh_material.png"));
+    private static final RenderLayer GLOW=RenderLayer.getEntityTranslucentEmissive(Raid.id("textures/entity/sleigh_glow.png"));
     private static Run focus;
     private static Melody song;
 
@@ -30,6 +32,7 @@ public final class Show {
         final double[] yaw;
         int tick;
         boolean started,skipped;
+        int lastDrop=-100;
         float orbitYaw,orbitPitch;
         Vec3d side;
         Run(RaidNet.Route route,ClientWorld world){
@@ -72,9 +75,12 @@ public final class Show {
     }
 
     public record View(Vec3d pos,float yaw,float pitch,float weight){}
-    public static void start(RaidNet.Route route,ClientWorld world){if(world!=null&&route.ticks()>=1)RUNS.add(new Run(route,world));}
+    public static void start(RaidNet.Route route,ClientWorld world){if(world!=null&&route.ticks()>=1){
+        RUNS.add(new Run(route,world));
+        TargetRing.start(world,route,RaidClient.synced);
+    }}
     public static void clear(){
-        RUNS.clear();focus=null;
+        RUNS.clear();TargetRing.clear();focus=null;
         if(song!=null){song.stopNow();song=null;}
     }
     public static void skip(){
@@ -102,6 +108,8 @@ public final class Show {
         if(mc.world==null){clear();return;}
         if(song!=null&&song.isDone())song=null;
         if(focus!=null&&!takingOver())focus=null;
+        TargetRing.tick(mc);
+        int chimes=0;
         for(Run r:RUNS){
             if(r.world!=mc.world)continue;
             if(r.tick<0){r.tick++;continue;}
@@ -114,7 +122,13 @@ public final class Show {
             }
             if(r.tick>r.route.ticks()){r.tick++;continue;}
             Vec3d p=r.point(r.tick);
+            if(r.route.drops().contains(r.tick))r.lastDrop=r.tick;
             snowTrail(mc,r,p);
+            for(int i=0;i<r.route.drops().size()&&chimes<3;i++){
+                if(r.route.drops().get(i)!=r.tick)continue;
+                float pitch=.94f+new Random(r.route.seed()+i).nextFloat()*.12f;
+                RaidClient.reachSound("gift_spawn_chime",p,.85f*duck()/(1+chimes++*.6f),pitch,80);
+            }
             if(r.tick%16==0)RaidClient.worldSound("sleigh_jingle",p,.20f*duck(),1);
             if(r.tick%9==0)RaidClient.worldSound("reindeer_run",p,.13f*duck(),.95f);
             r.tick++;
@@ -147,6 +161,27 @@ public final class Show {
         Vec3d before=run.point(run.tick-1);
         Vec3d forward=run.direction(run.tick);
         Vec3d across=new Vec3d(forward.z,0,-forward.x);
+        int step=fidelity==RaidConfig.Fidelity.FULL&&distance<36*36?1:2;
+        step*=switch(mc.options.getParticles().getValue()){case ALL->1;case DECREASED->2;case MINIMAL->4;};
+        var colors=HolidayParticles.COLORS;
+        double phase=run.tick*.35;
+        if(run.tick%step==0){
+            for(int side=-1;side<=1;side+=2){
+                Vec3d star=pos.add(forward.multiply(-1.25)).add(across.multiply(side*.9*Math.cos(phase))).add(0,.6*side*Math.sin(phase),0);
+                mc.particleManager.addParticle(colors[(run.tick+(side+1)/2)%3],star.x,star.y,star.z,-forward.x*.05,0,-forward.z*.05);
+            }
+        }
+        if(run.tick%(3*step)==0){
+            Vec3d cloud=pos.add(across.multiply(run.tick%2==0?.62:-.62)).add(0,-.42,0);
+            mc.particleManager.addParticle(ParticleTypes.CLOUD,cloud.x,cloud.y,cloud.z,-forward.x*.08,0,-forward.z*.08);
+        }
+        if(run.lastDrop==run.tick){
+            int n=24/step;
+            for(int i=0;i<n;i++){
+                double a=i*Math.TAU/n,x=Math.cos(a),z=Math.sin(a);
+                mc.particleManager.addParticle(colors[i%3==0?i/3%3:2],pos.x+x*.55,pos.y-.72,pos.z+z*.55,x*.12,-.04,z*.12);
+            }
+        }
         for(int i=0;i<count;i++){
             double along=(i+rng.nextDouble())/count;
             boolean sled=i%3!=0;
@@ -197,14 +232,26 @@ public final class Show {
         var matrices=ctx.matrixStack();var camera=ctx.camera();
         float delta=ctx.tickCounter().getTickDelta(false);
         for(Run r:RUNS){
-            if(r.world!=ctx.world()||!r.started)continue;
+            if(r.world!=ctx.world()||!r.started||r.tick>r.route.ticks()+1)continue;
             double t=r.tick-1+delta;Vec3d p=r.point(t),rel=p.subtract(camera.getPos()),dir=r.direction(t);
             if(rel.lengthSquared()>128*128)continue;
             matrices.push();matrices.translate(rel.x,rel.y+Math.sin(t*.18)*.12,rel.z);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotation((float)Math.atan2(dir.x,dir.z)+MathHelper.PI));
-            matrices.scale(-1,-1,1);
-            MODEL.render(matrices,ctx.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(Raid.id("textures/entity/sleigh_material.png"))), (float)t);
+            float scale=(float)Math.clamp(Math.min(t,r.route.ticks()-t)/6,0,1);
+            if(scale<=0){matrices.pop();continue;}
+            matrices.scale(-scale,-scale,scale);
+            double age=Math.max(0,t-r.lastDrop);
+            float pulse=(float)(-.32*Math.cos(age*.92)*Math.exp(-age*.32));
+            MODEL.render(matrices,ctx.consumers().getBuffer(SLEIGH), (float)t,pulse);
             matrices.pop();
+            if(rel.lengthSquared()<96*96){
+                matrices.push();
+                matrices.translate(rel.x,rel.y+Math.sin(t*.18)*.12-.42,rel.z);
+                matrices.multiply(camera.getRotation());
+                float size=scale*(1.45f+.18f*MathHelper.sin((float)t*.18f));
+                VoidMapRenderer.quad(matrices.peek(),ctx.consumers().getBuffer(GLOW),size,size*.64f,0,1,0x86ffce60);
+                matrices.pop();
+            }
         }
     }
     private static final class Melody extends MovingSoundInstance {

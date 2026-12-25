@@ -14,7 +14,19 @@ import java.util.*;
 import java.util.function.Function;
 
 public final class RaidNet {
-    public static final int PROTOCOL = 3;
+    public static final int PROTOCOL = 4;
+    public record Focus(int version,UUID player,boolean active) implements CustomPayload {
+        public static final Id<Focus> ID=new Id<>(Raid.id("map_focus"));
+        public Id<Focus> getId(){return ID;}
+    }
+    public record Close(int version) implements CustomPayload {
+        public static final Id<Close> ID=new Id<>(Raid.id("map_focus_close"));
+        public Id<Close> getId(){return ID;}
+    }
+    public static void broadcastFocus(net.minecraft.server.world.ServerWorld world,UUID subject,boolean active){
+        var msg=new Focus(PROTOCOL,subject,active);
+        for(var p:world.getPlayers())if(!p.getUuid().equals(subject))send(p,msg);
+    }
     public record Mark(int x,int z) {}
     public record Open(int version) implements CustomPayload {
         public static final Id<Open> ID = new Id<>(Raid.id("map_open"));
@@ -72,6 +84,12 @@ public final class RaidNet {
     private static Vec3d vec(RegistryByteBuf b) { return new Vec3d(b.readDouble(),b.readDouble(),b.readDouble()); }
     private static void vec(RegistryByteBuf b,Vec3d v) { b.writeDouble(v.x); b.writeDouble(v.y); b.writeDouble(v.z); }
     public static void register() {
+        PayloadTypeRegistry.playS2C().register(Focus.ID,codec((b,v)->{
+            b.writeVarInt(v.version);b.writeUuid(v.player);b.writeBoolean(v.active);
+        },b->new Focus(b.readVarInt(),b.readUuid(),b.readBoolean())));
+        PayloadTypeRegistry.playC2S().register(Close.ID,codec((b,v)->b.writeVarInt(v.version),b->new Close(b.readVarInt())));
+        ServerPlayNetworking.registerGlobalReceiver(Close.ID,(v,c)->{if(compatible(c.player(),v.version))Strikes.closeFocus(c.player());});
+        ServerPlayConnectionEvents.DISCONNECT.register((h,s)->Strikes.closeFocus(h.player));
         PayloadTypeRegistry.playC2S().register(Open.ID,codec((b,v)->b.writeVarInt(v.version),b->new Open(b.readVarInt())));
         PayloadTypeRegistry.playC2S().register(Cast.ID,codec((b,v)->{
             b.writeVarInt(v.version); list(b,v.marks,(o,m)->{o.writeInt(m.x); o.writeInt(m.z);});
@@ -93,7 +111,7 @@ public final class RaidNet {
         ServerPlayNetworking.registerGlobalReceiver(Cast.ID,(v,c)->{if (compatible(c.player(),v.version)) Strikes.cast(c.player(),v.marks);});
         ServerPlayConnectionEvents.JOIN.register((handler,sender,server)->{
             if (!ServerPlayNetworking.canSend(handler.player,Config.ID)) handler.disconnect(Text.translatable("christmas_raid.network.version"));
-            else config(handler.player);
+            else {config(handler.player);Strikes.syncFocus(handler.player);}
         });
     }
     private static boolean compatible(ServerPlayerEntity player,int v) {

@@ -27,7 +27,7 @@ public final class GiftBomb extends Entity {
         double speed=d>1e-4 ? Math.min(MAX_GLIDE_SPEED,d/glideTicks)/d : 0;
         setVelocity(dx*speed,0,dz*speed);
     }
-    private static int estimateGlideTicks(double height) {
+    public static int estimateGlideTicks(double height) {
         double vy=0,dropped=0;
         for(int n=1;n<=GLIDE_TICKS_MAX;n++) {
             vy-=GLIDE_GRAVITY;

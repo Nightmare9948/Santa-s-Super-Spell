@@ -8,7 +8,6 @@ import net.minecraft.entity.damage.*;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.registry.*;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
 import net.minecraft.util.math.*;
 import net.minecraft.world.GameRules;
 import net.minecraft.world.Heightmap;
@@ -46,7 +45,8 @@ final class Blast {
             }
         }
         if(w.getGameRules().getBoolean(GameRules.DO_MOB_GRIEFING) && c.gift_block_radius>0 && c.gift_explosion_power>0 && cast.broken<c.cast_block_limit_total && c.gift_block_limit_per_bomb>0) cast.pending.add(new Work(p,cast));
-        w.playSound(null,BlockPos.ofFloored(p),Raid.sound("gift_explode").value(),SoundCategory.NEUTRAL,1.1f,.86f+w.random.nextFloat()*.15f);
+        // Preserve the old random sequence for snowfall and subsequent world events.
+        w.random.nextFloat();
         long seed=w.random.nextLong();
         var burst=new RaidNet.GiftBurst(RaidNet.PROTOCOL,p,seed);
         for(var watcher:w.getPlayers()) if(watcher.squaredDistanceTo(p)<=80*80) RaidNet.send(watcher,burst);

@@ -45,7 +45,7 @@ final class RaidSettings extends Screen {
     private static Object get(Field f,Object o){try{return f.get(o);}catch(IllegalAccessException e){throw new IllegalStateException(e);}}
     private static void set(Field f,Object o,Object v){try{f.set(o,v);}catch(IllegalAccessException e){throw new IllegalStateException(e);}}
     private String group(String key){
-        if(!serverTab)return key.startsWith("sound")?"audio":key.startsWith("map")?"map":"visuals";
+        if(!serverTab)return key.startsWith("sound")?"audio":(key.startsWith("map")||key.equals("void_map_board"))?"map":"visuals";
         if(key.startsWith("cooldown")||key.startsWith("map")||key.startsWith("max_marks"))return "marking";
         if(key.startsWith("flight")||key.startsWith("max_show")||key.startsWith("speed")||key.startsWith("cutscene"))return "route";
         if(key.startsWith("gifts")||key.startsWith("gift_spawn")||key.startsWith("gift_fuse"))return "drop";

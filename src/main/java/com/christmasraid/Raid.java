@@ -35,15 +35,22 @@ public final class Raid implements ModInitializer {
     }
     public static RegistryEntry.Reference<SoundEvent> sound(String name) { return SOUNDS.get(name); }
     @Override public void onInitialize() {
-        for (String name : List.of("sleigh_jingle","reindeer_run","sleigh_whoosh","gift_drop","gift_fall_whistle","gift_explode","map_mark_ding","throw_shatter_dingdang","sleigh_melody_christmas","map_deny","cooldown_deny")) {
+        for (String name : List.of("sleigh_jingle","reindeer_run","sleigh_whoosh","gift_drop","gift_spawn_chime","gift_fall_whistle","gift_explode","map_mark_ding","throw_shatter_dingdang","sleigh_melody_christmas","map_deny","cooldown_deny")) {
             SOUNDS.put(name,Registry.registerReference(Registries.SOUND_EVENT,id(name),SoundEvent.of(id(name))));
         }
         RaidConfig.server = RaidConfig.load("server",new RaidConfig.Server());
         RaidNet.register();
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(e->e.add(BELL));
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.COMBAT).register(e->e.add(SPELL));
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer,newPlayer,alive)->{
+            Strikes.closeFocus(oldPlayer);Strikes.syncFocus(newPlayer);
+        });
         ServerTickEvents.END_WORLD_TICK.register(Strikes::tick);
         ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register((player,origin,destination)->{
+            Strikes.closeFocus(player);
+            for(var other:origin.getPlayers())
+                RaidNet.send(player,new RaidNet.Focus(RaidNet.PROTOCOL,other.getUuid(),false));
+            Strikes.syncFocus(player);
             if (RaidConfig.server.cooldown_reset_on_dimension_change) player.getItemCooldownManager().remove(SPELL);
         });
         CommandRegistrationCallback.EVENT.register((dispatcher,registries,environment)->dispatcher.register(CommandManager.literal("christmas_raid")

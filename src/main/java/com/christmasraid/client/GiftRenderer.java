@@ -7,13 +7,11 @@ import net.minecraft.client.render.entity.*;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.item.ItemStack;
-import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.*;
-import org.joml.Vector3f;
 
 final class GiftRenderer extends EntityRenderer<GiftBomb> {
-    private static final DustParticleEffect RED=new DustParticleEffect(new Vector3f(.95f,.11f,.18f),.8f);
+
     private final net.minecraft.client.render.item.ItemRenderer items;
     private final ItemStack model=new ItemStack(Raid.GIFT_ICON);
     private final ItemStack flash=new ItemStack(net.minecraft.item.Items.WHITE_WOOL);
@@ -26,5 +24,5 @@ final class GiftRenderer extends EntityRenderer<GiftBomb> {
         items.renderItem(blink?flash:model,ModelTransformationMode.NONE,blink?0x00f000f0:light,OverlayTexture.DEFAULT_UV,stack,buffers,gift.getWorld(),gift.getId());stack.pop();
         super.render(gift,yaw,delta,stack,buffers,light);
     }
-    static void trail(GiftBomb e){if(e.fuse()<0 && e.age%3==0)e.getWorld().addParticle(RED,e.getX(),e.getY()+.27,e.getZ(),0,.02,0);}
+    static void trail(GiftBomb e){if(e.fuse()<0 && e.age%3==0)e.getWorld().addParticle(HolidayParticles.COLORS[(e.getId()+e.age/3)&3],e.getX(),e.getY()+.27,e.getZ(),0,.02,0);}
 }

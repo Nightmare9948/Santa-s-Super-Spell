@@ -35,13 +35,13 @@
     "subtitle": "subtitles.christmas_raid.gift_fall_whistle",
     "sounds": ["christmas_raid:gift_fall_whistle"]
   },
+  "gift_spawn_chime": {
+    "subtitle": "subtitles.christmas_raid.gift_spawn_chime",
+    "sounds": ["christmas_raid:gift_spawn_chime"]
+  },
   "gift_explode": {
-    "sounds": [
-      {
-        "name": "minecraft:entity.generic.explode",
-        "type": "event"
-      }
-    ]
+    "subtitle": "subtitles.christmas_raid.gift_explode",
+    "sounds": ["christmas_raid:gift_explode_1", "christmas_raid:gift_explode_2", "christmas_raid:gift_explode_3"]
   },
   "cooldown_deny": {
     "sounds": [

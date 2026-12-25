@@ -150,5 +150,8 @@ final class RadarScreen extends Screen {
         }
         return super.keyPressed(key,scan,modifiers);
     }
-    @Override public void removed(){tiles.values().forEach(t->client.getTextureManager().destroyTexture(t.id));tiles.clear();}
+    @Override public void removed(){tiles.values().forEach(t->client.getTextureManager().destroyTexture(t.id));tiles.clear();
+        if(client.player!=null&&client.getNetworkHandler()!=null&&ClientPlayNetworking.canSend(RaidNet.Close.ID))
+            ClientPlayNetworking.send(new RaidNet.Close(RaidNet.PROTOCOL));
+    }
 }

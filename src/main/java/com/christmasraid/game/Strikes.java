@@ -19,6 +19,9 @@ public final class Strikes {
     private static final Map<ServerPlayerEntity,Gate> GATES = new WeakHashMap<>();
     static final ChunkTicketType<Long> TICKET = ChunkTicketType.create("christmas_raid",Comparator.<Long>naturalOrder(),400);
     private static final class Gate {
+        boolean mapFocus;
+        long mapFocusSince;
+        ServerWorld focusWorld;
         int lastOpen=-100,lastCast=-100,lastAccepted=-100,mapAllowance;
         Set<Long> mapChunks=Set.of();
         net.minecraft.registry.RegistryKey<net.minecraft.world.World> mapWorld;
@@ -59,7 +62,7 @@ public final class Strikes {
         int now=p.getServer().getTicks(); Gate g=gate(p);
         if (now-g.lastOpen<5) return;
         g.lastOpen=now;
-        if (!eligible(p)) return;
+        if (!eligible(p)){closeFocus(p);return;}
         var r=RaidConfig.server; ServerWorld w=p.getServerWorld();
         int rad=r.map_range_blocks, x=p.getBlockX(),z=p.getBlockZ(); List<Long> chunks=new ArrayList<>();
         for(int cx=(x-rad)>>4;cx<=(x+rad)>>4;cx++) for(int cz=(z-rad)>>4;cz<=(z+rad)>>4;cz++)
@@ -68,6 +71,22 @@ public final class Strikes {
         int count=bottles(p);
         g.mapAllowance=Math.min(count,r.max_marks);
         RaidNet.send(p,new RaidNet.Sync(RaidNet.PROTOCOL,p.getX(),p.getZ(),p.getYaw(),count,rad,r.max_marks,chunks));
+        g.mapFocus=true;g.mapFocusSince=now;g.focusWorld=w;
+        RaidNet.broadcastFocus(w,p.getUuid(),true);
+    }
+    public static void closeFocus(ServerPlayerEntity p){
+        Gate g=GATES.get(p);
+        if(g==null||!g.mapFocus)return;
+        g.mapFocus=false;
+        RaidNet.broadcastFocus(g.focusWorld,p.getUuid(),false);
+        g.focusWorld=null;
+    }
+    public static void syncFocus(ServerPlayerEntity viewer){
+        for(var p:viewer.getServerWorld().getPlayers()){
+            Gate g=GATES.get(p);
+            if(p!=viewer&&g!=null&&g.mapFocus&&g.focusWorld==viewer.getServerWorld())
+                RaidNet.send(viewer,new RaidNet.Focus(RaidNet.PROTOCOL,p.getUuid(),true));
+        }
     }
     public static void cast(ServerPlayerEntity p,List<RaidNet.Mark> marks) {
         int now=p.getServer().getTicks(); Gate g=gate(p);
@@ -86,6 +105,7 @@ public final class Strikes {
         int count=Math.min(bottles(p),targets.size());
         if (count==0) { message(p,"used_up"); return; }
         var route=Flight.plan(w,p.getPos(),targets.subList(0,count),r,0);
+        closeFocus(p);
         g.lastAccepted=now; consume(p,count); cooldown(p,r,count);
         start(w,p.getUuid(),route,r);
     }
@@ -130,6 +150,11 @@ public final class Strikes {
         }
     }
     public static void tick(ServerWorld world) {
+        for(var p:world.getPlayers()){
+            Gate g=GATES.get(p);
+            if(g!=null&&g.mapFocus&&(!p.isAlive()||g.focusWorld!=world||!world.getRegistryKey().equals(g.mapWorld)
+                    ||world.getServer().getTicks()-g.mapFocusSince>=1200))closeFocus(p);
+        }
         List<Strike> strikes=ACTIVE.get(world);
         if(strikes==null) return;
         strikes.removeIf(s->s.tick(world));
