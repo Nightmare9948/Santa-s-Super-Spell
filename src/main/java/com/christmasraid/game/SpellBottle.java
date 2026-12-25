@@ -27,7 +27,7 @@ public final class SpellBottle extends Item {
             shot.setOwner(sp);
             shot.setVelocity(sp,sp.getPitch(),sp.getYaw(),-20,.5f,1);
             if (!sw.spawnEntity(shot)) { sp.getItemCooldownManager().remove(this); return TypedActionResult.fail(stack); }
-            stack.decrement(1);
+            if (!Strikes.creativeFree(player)) stack.decrement(1);
         }
         return TypedActionResult.success(stack,world.isClient());
     }

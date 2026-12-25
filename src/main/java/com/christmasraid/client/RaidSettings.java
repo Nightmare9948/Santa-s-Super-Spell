@@ -50,7 +50,7 @@ final class RaidSettings extends Screen {
         if(key.startsWith("flight")||key.startsWith("max_show")||key.startsWith("speed")||key.startsWith("cutscene"))return "route";
         if(key.startsWith("gifts")||key.startsWith("gift_spawn")||key.startsWith("gift_fuse"))return "drop";
         if(key.startsWith("gift_block")||key.startsWith("cast_block"))return "blocks";
-        if(key.startsWith("drop_items")||key.startsWith("fire")||key.startsWith("self_"))return "rules";
+        if(key.startsWith("creative")||key.startsWith("drop_items")||key.startsWith("fire")||key.startsWith("self_"))return "rules";
         return "damage";
     }
     private record Row(String group,Field field){}

@@ -6,13 +6,16 @@
   "name": "圣诞奇袭-Santa's Super Spell",
   "description": "酿造法术瓶，呼叫圣诞老人和驯鹿雪车。",
   "icon": "assets/christmas_raid/icon.png",
+  "license": "MIT",
+  "contributors": ["AutoMods"],
   "environment": "*",
   "entrypoints": {
     "main": ["com.christmasraid.Raid"],
     "client": ["com.christmasraid.client.RaidClient"],
-    "modmenu": ["com.christmasraid.client.RaidModMenu"]
+    "modmenu": ["com.christmasraid.client.RaidModMenu"],
+    "jei_mod_plugin": ["com.christmasraid.compat.ChristmasJeiPlugin"]
   },
   "mixins": ["christmas_raid.mixins.json"],
   "depends": {"fabricloader": ">=0.16.0", "minecraft": "1.21.1", "java": ">=21", "fabric-api": "*"},
-  "suggests": {"modmenu": "*"}
+  "suggests": {"modmenu": "*", "jei": ">=19.1.0"}
 }

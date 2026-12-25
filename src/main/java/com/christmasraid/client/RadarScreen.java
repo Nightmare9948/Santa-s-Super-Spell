@@ -127,7 +127,10 @@ final class RadarScreen extends Screen {
             ctx.fill(x,y,x+1,y+1,pixel=='*'?0xffffee9a:0xffffbd39);
         }
     }
-    private int capacity(){return Math.min(sync.max(),Math.min(sync.count(),client.player==null?0:com.christmasraid.game.Strikes.bottles(client.player)));}
+    private int capacity(){
+        if(client.player!=null && client.player.isCreative() && RaidClient.synced.creative_no_consume) return sync.max();
+        return Math.min(sync.max(),Math.min(sync.count(),client.player==null?0:com.christmasraid.game.Strikes.bottles(client.player)));
+    }
     private boolean clickable(int x,int z){
         double dx=x+.5-sync.x(),dz=z+.5-sync.z(); Tile t=tiles.get(ChunkPos.toLong(x>>4,z>>4));
         return dx*dx+dz*dz<=sync.range()*sync.range() && t!=null && t.departed==0 && world.isChunkLoaded(x>>4,z>>4);

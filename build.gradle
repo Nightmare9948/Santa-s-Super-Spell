@@ -8,6 +8,7 @@ group = project.maven_group
 repositories {
     mavenCentral()
     maven { url = 'https://maven.terraformersmc.com/releases' }
+    maven { url = 'https://maven.blamejared.com' }
 }
 
 dependencies {
@@ -16,6 +17,15 @@ dependencies {
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
     modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
     modCompileOnly 'com.terraformersmc:modmenu:11.0.3'
+    // Repack the JEI API classes without their static-mixin manifest for Loom 1.10.
+    def jeiApi = configurations.detachedConfiguration(
+            project.dependencies.create('mezz.jei:jei-1.21.1-fabric-api:19.76.1.484'))
+    def apiJar = layout.buildDirectory.file('compile-api/jei-api-19.76.1.484.jar').get().asFile
+    ant.jar(destfile: apiJar) {
+        jeiApi.files.each { zipfileset(src: it, includes: 'mezz/jei/api/**/*.class') }
+        ant.manifest { ant.attribute(name: 'Fabric-Loom-Remap', value: 'true') }
+    }
+    modCompileOnly files(apiJar)
 }
 
 processResources {
@@ -28,5 +38,7 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach { options.release = 21; options.encoding = 'UTF-8' }
 java { toolchain.languageVersion = JavaLanguageVersion.of(21); withSourcesJar() }
+tasks.named('jar') { from('LICENSE') }
+tasks.named('sourcesJar') { from('LICENSE') }
 base { archivesName = project.archives_base_name }
 tasks.named('remapJar') { archiveFileName = "${project.archives_base_name}-${project.version}.jar" }

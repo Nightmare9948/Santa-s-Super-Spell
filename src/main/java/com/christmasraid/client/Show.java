@@ -25,7 +25,7 @@ public final class Show {
     private static Run focus;
     private static Melody song;
 
-    private static final class Run {
+    static final class Run {
         private static final double MAX_YAW_STEP=10, YAW_RESPONSE=.5;
         final RaidNet.Route route;
         final ClientWorld world;
@@ -80,7 +80,7 @@ public final class Show {
         TargetRing.start(world,route,RaidClient.synced);
     }}
     public static void clear(){
-        RUNS.clear();TargetRing.clear();focus=null;
+        RUNS.clear();TargetRing.clear();SleighTrail.clear();focus=null;
         if(song!=null){song.stopNow();song=null;}
     }
     public static void skip(){
@@ -123,7 +123,6 @@ public final class Show {
             if(r.tick>r.route.ticks()){r.tick++;continue;}
             Vec3d p=r.point(r.tick);
             if(r.route.drops().contains(r.tick))r.lastDrop=r.tick;
-            snowTrail(mc,r,p);
             for(int i=0;i<r.route.drops().size()&&chimes<3;i++){
                 if(r.route.drops().get(i)!=r.tick)continue;
                 float pitch=.94f+new Random(r.route.seed()+i).nextFloat()*.12f;
@@ -135,6 +134,7 @@ public final class Show {
         }
         if(focus!=null&&focus.tick>focus.route.ticks())focus=null;
         RUNS.removeIf(r->r.world!=mc.world||r.tick>r.route.ticks()+1);
+        SleighTrail.tick(mc,RUNS);
         updateSong(mc);
     }
     private static void updateSong(MinecraftClient mc){
@@ -147,40 +147,15 @@ public final class Show {
             else if(song.fade==0)song.fade=1;
         }
     }
-    private static void snowTrail(MinecraftClient mc,Run run,Vec3d pos){
-        var fidelity=RaidConfig.client.client_fidelity;
-        double distance=mc.gameRenderer.getCamera().getPos().squaredDistanceTo(pos);
-        if(fidelity==RaidConfig.Fidelity.OFF||distance>128*128)return;
-        int count=fidelity==RaidConfig.Fidelity.FULL?(distance<36*36?14:7):4;
-        count=switch(mc.options.getParticles().getValue()){
-            case ALL->count;
-            case DECREASED->Math.max(2,count/2);
-            case MINIMAL->2;
-        };
+    static int snowTrail(MinecraftClient mc,Run run,int tick,int count,int dropCount){
         var rng=run.world.random;
-        Vec3d before=run.point(run.tick-1);
-        Vec3d forward=run.direction(run.tick);
+        Vec3d pos=run.point(tick),before=run.point(tick-1);
+        Vec3d forward=run.direction(tick);
         Vec3d across=new Vec3d(forward.z,0,-forward.x);
-        int step=fidelity==RaidConfig.Fidelity.FULL&&distance<36*36?1:2;
-        step*=switch(mc.options.getParticles().getValue()){case ALL->1;case DECREASED->2;case MINIMAL->4;};
         var colors=HolidayParticles.COLORS;
-        double phase=run.tick*.35;
-        if(run.tick%step==0){
-            for(int side=-1;side<=1;side+=2){
-                Vec3d star=pos.add(forward.multiply(-1.25)).add(across.multiply(side*.9*Math.cos(phase))).add(0,.6*side*Math.sin(phase),0);
-                mc.particleManager.addParticle(colors[(run.tick+(side+1)/2)%3],star.x,star.y,star.z,-forward.x*.05,0,-forward.z*.05);
-            }
-        }
-        if(run.tick%(3*step)==0){
-            Vec3d cloud=pos.add(across.multiply(run.tick%2==0?.62:-.62)).add(0,-.42,0);
-            mc.particleManager.addParticle(ParticleTypes.CLOUD,cloud.x,cloud.y,cloud.z,-forward.x*.08,0,-forward.z*.08);
-        }
-        if(run.lastDrop==run.tick){
-            int n=24/step;
-            for(int i=0;i<n;i++){
-                double a=i*Math.TAU/n,x=Math.cos(a),z=Math.sin(a);
-                mc.particleManager.addParticle(colors[i%3==0?i/3%3:2],pos.x+x*.55,pos.y-.72,pos.z+z*.55,x*.12,-.04,z*.12);
-            }
+        for(int i=0;i<dropCount;i++){
+            double a=i*Math.TAU/dropCount,x=Math.cos(a),z=Math.sin(a);
+            mc.particleManager.addParticle(colors[i%3==0?i/3%3:2],pos.x+x*.55,pos.y-.72,pos.z+z*.55,x*.12,-.04,z*.12);
         }
         for(int i=0;i<count;i++){
             double along=(i+rng.nextDouble())/count;
@@ -191,8 +166,9 @@ public final class Show {
             Vec3d drift=forward.multiply(-.038).add(across.multiply((rng.nextDouble()-.5)*.045));
             boolean flake=i%4!=2;
             var particle=mc.particleManager.addParticle(flake?ParticleTypes.SNOWFLAKE:ICE,spawn.x,spawn.y,spawn.z,drift.x,-.012,drift.z);
-            if(particle!=null)particle.setMaxAge(48+rng.nextInt(25));
+            if(particle!=null)particle.setMaxAge(30+rng.nextInt(16));
         }
+        return count+dropCount;
     }
     public static float duck(){return song!=null&&!song.isDone()&&song.fade==0?.64f:1;}
     public static float weight(float delta){
@@ -237,13 +213,14 @@ public final class Show {
             if(rel.lengthSquared()>128*128)continue;
             matrices.push();matrices.translate(rel.x,rel.y+Math.sin(t*.18)*.12,rel.z);
             matrices.multiply(RotationAxis.POSITIVE_Y.rotation((float)Math.atan2(dir.x,dir.z)+MathHelper.PI));
-            float scale=(float)Math.clamp(Math.min(t,r.route.ticks()-t)/6,0,1);
+            float scale=SleighTrail.scale(r,t);
             if(scale<=0){matrices.pop();continue;}
             matrices.scale(-scale,-scale,scale);
             double age=Math.max(0,t-r.lastDrop);
             float pulse=(float)(-.32*Math.cos(age*.92)*Math.exp(-age*.32));
             MODEL.render(matrices,ctx.consumers().getBuffer(SLEIGH), (float)t,pulse);
             matrices.pop();
+            SleighTrail.render(ctx,r,t,scale,p,dir);
             if(rel.lengthSquared()<96*96){
                 matrices.push();
                 matrices.translate(rel.x,rel.y+Math.sin(t*.18)*.12-.42,rel.z);

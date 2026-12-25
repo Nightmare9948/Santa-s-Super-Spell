@@ -34,6 +34,8 @@ public final class RaidClient implements ClientModInitializer {
     @Override public void onInitializeClient(){
         RaidConfig.client=RaidConfig.load("client",new RaidConfig.Client());
         HolidayItemModels.register();
+        SleighSpark.register();
+        WorldRenderEvents.AFTER_ENTITIES.register(TargetRingRenderer::render);
         EntityRendererRegistry.register(Raid.SHOT,FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(Raid.GIFT,GiftRenderer::new);
         WorldRenderEvents.AFTER_ENTITIES.register(Show::render);
@@ -42,6 +44,7 @@ public final class RaidClient implements ClientModInitializer {
             if(check(v.version(),c.client()))VoidMapRenderer.set(v.player(),v.active());
         });
         KeyBinding map=key("map",GLFW.GLFW_KEY_M),skip=key("skip",GLFW.GLFW_KEY_J);
+        KeyBinding settings=key("settings",GLFW.GLFW_KEY_K);
         ClientPlayConnectionEvents.DISCONNECT.register((handler,mc)->{VoidMapRenderer.clear();Show.clear();HolidayParticles.clear();GiftWhistles.clear();synced=new RaidConfig.Server();requested=0;});
         ClientPlayNetworking.registerGlobalReceiver(RaidNet.Config.ID,(v,c)->{
             if(!check(v.version(),c.client()))return;
@@ -81,6 +84,10 @@ public final class RaidClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(mc->{
             bursts=0;
             while(skip.wasPressed())Show.skip();
+            while(settings.wasPressed()){
+                if(mc.currentScreen!=null||mc.player==null||Show.locked())continue;
+                mc.setScreen(new RaidSettings(null));
+            }
             while(map.wasPressed()){
                 if(mc.currentScreen!=null||mc.player==null||Show.locked())continue;
                 if(!Strikes.holds(mc.player)){notice(mc,"hold");continue;}

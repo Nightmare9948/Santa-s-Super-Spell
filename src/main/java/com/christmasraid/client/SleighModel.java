@@ -82,13 +82,21 @@ final class SleighModel {
     private static void draw(MatrixStack m,VertexConsumer v,SmoothMesh mesh,float x,float y,float z,float pitch){
         m.push();m.translate(x,y,z);if(pitch!=0)m.multiply(RotationAxis.POSITIVE_X.rotation(pitch));mesh.draw(m,v);m.pop();
     }
+    private static float pitch(float phase){return -cos(phase)*.05f;}
+    private static float bladePitch(float phase,int side){return .008f*sin(phase*3+side);}
+    // Local tip after the runner's own pivot and the moving sled frame, in pixels.
+    static net.minecraft.util.math.Vec3d runnerTip(float time,int side){
+        float phase=time*.7f,blade=bladePitch(phase,side),body=pitch(phase);
+        double y=6-9.25*cos(blade)+25*sin(blade),z=-9.25*sin(blade)-25*cos(blade);
+        return new net.minecraft.util.math.Vec3d(side*10,sin(phase)*.25+y*cos(body)-z*sin(body),y*sin(body)+z*cos(body));
+    }
     void render(MatrixStack m,VertexConsumer v,float time,float pulse){
         float phase=time*.7f,bob=sin(phase)*.25f;
         m.scale(1/16f,1/16f,1/16f);
-        m.push();m.translate(0,bob,0);m.multiply(RotationAxis.POSITIVE_X.rotation(-cos(phase)*.05f));
+        m.push();m.translate(0,bob,0);m.multiply(RotationAxis.POSITIVE_X.rotation(pitch(phase)));
         sled.draw(m,v);
         for(int s=-1;s<=1;s+=2){
-            draw(m,v,runner,s*10,6,0,.008f*sin(phase*3+s));
+            draw(m,v,runner,s*10,6,0,bladePitch(phase,s));
             draw(m,v,arm,s*9,-26,-3,s==1?-1.1f+.48f*sin(time*.18f):.22f);
         }
         santa.draw(m,v);

@@ -19,7 +19,7 @@ public final class Strikes {
     private static final Map<ServerPlayerEntity,Gate> GATES = new WeakHashMap<>();
     static final ChunkTicketType<Long> TICKET = ChunkTicketType.create("christmas_raid",Comparator.<Long>naturalOrder(),400);
     private static final class Gate {
-        boolean mapFocus;
+        boolean mapFocus, freeAtOpen;
         long mapFocusSince;
         ServerWorld focusWorld;
         int lastOpen=-100,lastCast=-100,lastAccepted=-100,mapAllowance;
@@ -34,6 +34,7 @@ public final class Strikes {
         if (p.getItemCooldownManager().isCoolingDown(Raid.SPELL)) { message(p,"cooldown"); return false; }
         return true;
     }
+    static boolean creativeFree(PlayerEntity p) { return RaidConfig.server.creative_no_consume && p.isCreative(); }
     public static int bottles(PlayerEntity p) {
         int count=0; for (int i=0;i<p.getInventory().size();i++) {
             ItemStack s=p.getInventory().getStack(i); if (s.isOf(Raid.SPELL)) count+=s.getCount();
@@ -69,7 +70,8 @@ public final class Strikes {
             if(w.getChunkManager().isChunkLoaded(cx,cz)) chunks.add(ChunkPos.toLong(cx,cz));
         g.mapWorld=w.getRegistryKey(); g.mapChunks=Set.copyOf(chunks);
         int count=bottles(p);
-        g.mapAllowance=Math.min(count,r.max_marks);
+        g.freeAtOpen=creativeFree(p);
+        g.mapAllowance=g.freeAtOpen?r.max_marks:Math.min(count,r.max_marks);
         RaidNet.send(p,new RaidNet.Sync(RaidNet.PROTOCOL,p.getX(),p.getZ(),p.getYaw(),count,rad,r.max_marks,chunks));
         g.mapFocus=true;g.mapFocusSince=now;g.focusWorld=w;
         RaidNet.broadcastFocus(w,p.getUuid(),true);
@@ -94,7 +96,8 @@ public final class Strikes {
         g.lastCast=now;
         if (!eligible(p)) return;
         var r=RaidConfig.server; ServerWorld w=p.getServerWorld();
-        if (marks.isEmpty() || marks.size()>Math.min(g.mapAllowance,r.max_marks)) { message(p,"used_up"); return; }
+        boolean free=creativeFree(p);
+        if (free!=g.freeAtOpen || marks.isEmpty() || marks.size()>Math.min(g.mapAllowance,r.max_marks)) { message(p,"used_up"); return; }
         if (!w.getRegistryKey().equals(g.mapWorld)) { message(p,"location"); return; }
         List<Vec3d> targets=new ArrayList<>(); Set<Long> distinct=new HashSet<>();
         for (var m:marks) {
@@ -102,11 +105,13 @@ public final class Strikes {
             if(dx*dx+dz*dz>r.map_range_blocks*r.map_range_blocks || !g.mapChunks.contains(ChunkPos.toLong(m.x()>>4,m.z()>>4)) || !loaded(w,m.x(),m.z()) || !w.getWorldBorder().contains(new BlockPos(m.x(),p.getBlockY(),m.z())) || !distinct.add(ChunkPos.toLong(m.x(),m.z()))) { message(p,"location"); return; }
             targets.add(new Vec3d(m.x()+.5,markHeight(w,m.x(),m.z()),m.z()+.5));
         }
-        int count=Math.min(bottles(p),targets.size());
+        int count=free?targets.size():Math.min(bottles(p),targets.size());
         if (count==0) { message(p,"used_up"); return; }
         var route=Flight.plan(w,p.getPos(),targets.subList(0,count),r,0);
         closeFocus(p);
-        g.lastAccepted=now; consume(p,count); cooldown(p,r,count);
+        g.lastAccepted=now;
+        if(!free) consume(p,count);
+        cooldown(p,r,count);
         start(w,p.getUuid(),route,r);
     }
     public static RaidConfig.Server beginThrow(ServerPlayerEntity p) {

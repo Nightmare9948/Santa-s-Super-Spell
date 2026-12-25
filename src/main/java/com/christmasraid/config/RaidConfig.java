@@ -40,6 +40,7 @@ public final class RaidConfig {
         public double cast_damage_cap = 40;
         public boolean drop_items = false, fire = false;
         public double self_damage_scale = 1;
+        public boolean creative_no_consume = true;
     }
     public record Range(double min, double max, String unit) {}
     public static final Map<String,Range> NUMBERS = Map.ofEntries(
