@@ -1,15 +1,20 @@
 # 圣诞奇袭 · Santa's Super Spell
 
-当前版本：**0.1.6-fabric-1.21.1**。升级时先备份世界、移除旧版 JAR，客户端和服务器请安装同一版。协议仍为 4，握手还会核对完整模组版本，不能与 0.1.5 混用。Fabric 模组 ID 为 `santas_super_spell`；旧存档的物品、实体、资源和配置仍使用 `christmas_raid`，不需要迁移。
+当前版本：**0.1.7-fabric-1.21.1**。升级时先备份世界、移除旧版 JAR，客户端和服务器请安装同一版。协议仍为 4，握手还会核对完整模组版本，不能与 0.1.6 混用。Fabric 模组 ID 为 `santas_super_spell`；旧存档的物品、实体、资源和配置仍使用 `christmas_raid`，不需要迁移。
 
-## 0.1.6 新内容
+## 0.1.7 新内容
+
+- 手持、掉落和展示框中的法术瓶使用圆角方瓶和半透明磨砂玻璃外壳，药液为深酒红色。不透明部分与玻璃外壳分两遍绘制：先绘制瓶身、瓶塞与药液，再在单独的玻璃层绘制半透明外壳，手持、掉落和展示框表现一致；正面两道白色高光已移除，背包和物品栏图标不变。
+- 雪车前端双轨改为沿实际航线逐段亮起的冰蓝虚线。默认从雪车出现起用 3 秒铺到终点，可在本机用 `trail_guide_seconds` 调为 0.5–12 秒。雪车经过后虚线淡出，原有蓝色尾迹和雪花接续。
+
+## 0.1.6 延续功能
 
 - 游戏中按 `K` 直接打开设置，无需安装 Mod Menu。在控制页可改键；打开其他界面或演出锁定操作时不会弹出设置。保存应用，Esc 取消。
 - 可选 JEI 19.1.0 或更高的 1.21.1 Fabric 版。鼠标指向彩铃按 `R` 查合成，指向法术瓶按 `R` 查酿造和说明。转移按钮由 JEI 提供；若当前环境不能转移，请手动放入材料和燃料。
 - 创造模式默认不扣法术瓶，仍须手持并等待冷却。单人可在「服务端玩法 → 规则」关闭。
-- 背包保留平面图标；手持、掉落和展示框使用缓存的曲面模型。法术瓶有渐变液面、半透明外壳和雪花纹；彩铃有中空铃口、冬青和蝴蝶结。关闭演出也不会隐藏物品。
+- 法术瓶和彩铃使用缓存的曲面模型。彩铃有中空铃口、冬青和蝴蝶结。关闭演出也不会隐藏物品。
 - 地面预警环从投放前 28 刻开始扩张，预计落地时达到散布半径，首次匹配爆炸时闪光并收尾。每刻最多 768 个预警粒子，先给所有可见环预留份额。贴地环带不占粒子预算。
-- 雪车撬尖前方的双蓝轨用 12 刻长到 10 格，近处绕有白色螺旋，经过处留下约 2.5–3.25 秒的渐隐光点。多车共用每刻 64 个轨迹粒子的上限。极少粒子设置保留环带、蓝轨和零星尾迹，画质 `OFF` 关闭演出。查看[双轨与预警环分帧示意](previews/effects_016.png)（离线合成，非游戏截图）。
+- 雪车经过处留下约 2.5–3.25 秒的渐隐光点。多车共用每刻 64 个尾迹粒子的上限，前方导引单独计数。原版粒子设为「极少」时保留预警环带和零星尾迹。
 
 ## 安装与玩法
 
@@ -22,6 +27,8 @@
 ## 设置
 
 - `config/christmas_raid-client.json`：本机的镜头、画质、地图云层、音量和旋律。`camera_mode` 可选 `FOLLOW`（实时跟随）、`WORLD`（只画在世界里）、`SIDE`（固定侧拍）；`client_fidelity` 可选 `FULL`（立体雪车、完整雪迹）、`SIMPLE`（仍用立体雪车，减少粒子）、`OFF`（关闭演出画面）。
+- 按 `K` →「客户端 → 画面与演出 → 雪车虚线导引生成时间」调整 `trail_guide_seconds`（默认 3.0 秒，范围 0.5–12.0 秒）。保存后立即写入客户端配置，不发给服务器。每场雪车出现时读取一次，不计出场前的等待时间；演出中更改只影响下一场。若时间太长，导引最晚在航线结束前 1 刻（约 0.05 秒）铺完。按 `J` 退出镜头不会中断导引。
+- 导引只在镜头 96 格内显示。`FULL` 最多 24 段，每段两个光点；`SIMPLE` 最多 12 段，每段一个光点。原版粒子设为「减少」时段数减半；设为「极少」或演出画质为 `OFF` 时不生成导引。
 - `config/christmas_raid-server.json`：服务端的标记、冷却、航线、投放、伤害和方块规则。两份文件首次运行时写出。非法类型和超范围值回退默认值。专用服管理员保存后执行 `/christmas_raid reload`（权限等级 2），不用重启。没有 Mod Menu 也可以编辑这两个文件。
 - 装有 Mod Menu 时，从「模组 → 圣诞奇袭 → 配置」打开原版风格的设置页。搜索支持名称、分组、配置键；行旁的 ↺ 恢复单项。单人进世界后可编辑玩法并立即应用；远程服务器玩法只读。
 - 战术地图的「最多标记数」可设为 1–12，默认 8。`creative_no_consume` 是服务端规则，旧配置缺失时按 `true` 处理，使用已有配置同步。开启时创造模式一瓶可标满上限，右键投掷也不扣瓶。关闭后和生存一样，每个标记或每次投掷扣一瓶。若标记数乘以每点礼盒数超过单次 40 盒上限，礼盒会尽量均匀分到各标记点。
@@ -34,7 +41,7 @@
 | 航线演出 | `game/Flight.java`、`client/Show.java`、`client/SleighModel.java` | 服务端算航线；客户端独立渲染和切镜头 |
 | 礼盒结算 | `game/Strikes.java`、`game/GiftBomb.java`、`game/Blast.java` | 投放、按范围伤害、防连锁、分批破坏 |
 | 雷达地图 | `client/RadarScreen.java`、`network/RaidNet.java` | 从游戏已加载的地形生成底图，服务端再验证标点 |
-| 配置 | `config/RaidConfig.java`、`client/RaidSettings.java` | 38 项 JSON 设置（客户端 11 + 服务端 27）、页面和服务器同步 |
+| 配置 | `config/RaidConfig.java`、`client/RaidSettings.java` | 39 项 JSON 设置（客户端 12 + 服务端 27）、页面和服务器同步 |
 | 音效与资源 | `assets/christmas_raid/` | 铃声、旋律、粒子和可替换贴图 |
 
 ## 替换资源
@@ -43,8 +50,8 @@
 
 - `textures/item/spell_bottle.png`：按上传参考图重绘的紫玻璃方瓶；`textures/item/christmas_bell.png`：彩铃；`textures/item/sleigh.png`：雪车物品图标，不用于飞行演出。
 - `textures/block/gift_wrap.png`：礼盒包装，使用 `models/item/gift_icon.json`。`textures/entity/sleigh_material.png`：立体雪车材质，结构和四只驯鹿的腿部动画在 `SleighModel.java`。可查看[雪车四视图](previews/sleigh_preview.png)，也可用 Blockbench 打开[雪车预览模型](previews/sleigh.bbmodel)；游戏内实际用的是 Java 模型。
-- 查看[法术瓶和彩铃的曲面网格预览](previews/holiday_016.png)（离线示意，不是游戏截图）。形状在 `ItemMeshBuilder`，`models/item/*_3d.json` 保留显示变换。`textures/item/frost_seal.png` 为雪花纹。旧方块造型的预览和脚本不用于本版构建。
-- `textures/entity/target_ring.png`、`textures/entity/sleigh_trail.png` 分别用于地面环和双轨；`particles/sleigh_spark.json` 指向 `textures/particle/sleigh_spark.png`。粒子类型在两端注册，发射和渲染仅在本机进行。
+- 物品形状在 `ItemMeshBuilder`，`models/item/*_3d.json` 保留显示变换。`textures/item/frost_seal.png` 为雪花纹。[物品预览](previews/holiday_016.png)和[轨迹与预警环分帧图](previews/effects_016.png)均为 0.1.6 旧版离线示意，不代表 0.1.7 实机效果。
+- `textures/entity/target_ring.png` 用于地面环。前方虚线导引（`SleighGuide`）与蓝色尾迹（`SleighTrail`）共用 `particles/sleigh_spark.json` 指向的 `textures/particle/sleigh_spark.png`。粒子类型在两端注册，发射和渲染仅在本机进行。
 - [`icon.png`](src/main/resources/assets/christmas_raid/icon.png)：模组列表中显示的图标。`textures/gui/clouds.png`：可平铺雷达云层。
 - `sounds/map_mark_ding.ogg`、`sounds/throw_shatter_dingdang.ogg`、`sounds/sleigh_melody_christmas.ogg`、`sounds/gift_fall_whistle.ogg`：可直接换成同名 OGG。雪橇旋律使用《铃儿响叮当》副歌，加了低音、和弦和轻打击伴奏。
 
@@ -67,6 +74,7 @@
 
 ## 许可与贡献者
 
-[MIT License](LICENSE) · Copyright (c) 2026 nightmare9948
+[MIT License](LICENSE) · Copyright (c) 2026 Nightmare9948
 
-AutoMods — 贡献者
+作者：Nightmare9948
+贡献者：AutoMods

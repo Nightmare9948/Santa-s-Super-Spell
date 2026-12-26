@@ -71,6 +71,7 @@
   "christmas_raid.settings.unit.power": "强度",
   "christmas_raid.settings.unit.hp": "生命值",
   "christmas_raid.settings.field.client_fidelity": "演出画质",
+  "christmas_raid.settings.field.trail_guide_seconds": "雪车虚线导引生成时间",
   "christmas_raid.settings.field.camera_mode": "镜头模式",
   "christmas_raid.settings.field.lock_input_during_cutscene": "镜头接管时锁定操作",
   "christmas_raid.settings.field.allow_skip": "允许跳过本地演出",

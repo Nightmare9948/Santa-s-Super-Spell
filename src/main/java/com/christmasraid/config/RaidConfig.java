@@ -16,6 +16,7 @@ public final class RaidConfig {
     public enum Camera { FOLLOW, WORLD, SIDE }
     public static final class Client {
         public Fidelity client_fidelity = Fidelity.FULL;
+        public double trail_guide_seconds = 3.0;
         public Camera camera_mode = Camera.FOLLOW;
         public boolean lock_input_during_cutscene = true, allow_skip = true;
         public boolean void_map_board=true;
@@ -44,6 +45,7 @@ public final class RaidConfig {
     }
     public record Range(double min, double max, String unit) {}
     public static final Map<String,Range> NUMBERS = Map.ofEntries(
+        n("trail_guide_seconds", 0.5, 12.0, "seconds"),
         n("sound_mark_volume",0,1,"ratio"),n("sound_throw_volume",0,1,"ratio"),n("sound_melody_volume",0,1,"ratio"),
         n("max_marks",1,MAX_MARKS,"count"),n("map_range_blocks",64,128,"blocks"),
         n("cooldown_base_seconds",0,120,"seconds"),n("cooldown_per_extra_mark_seconds",0,60,"seconds"),

@@ -71,6 +71,7 @@
   "christmas_raid.settings.unit.power": "strength",
   "christmas_raid.settings.unit.hp": "HP",
   "christmas_raid.settings.field.client_fidelity": "Cutscene fidelity",
+  "christmas_raid.settings.field.trail_guide_seconds": "Sleigh guide build-up time",
   "christmas_raid.settings.field.camera_mode": "Camera mode",
   "christmas_raid.settings.field.lock_input_during_cutscene": "Lock input when camera takes over",
   "christmas_raid.settings.field.allow_skip": "Allow skipping the local cutscene",

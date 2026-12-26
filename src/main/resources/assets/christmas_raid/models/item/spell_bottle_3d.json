@@ -5,7 +5,8 @@
     "particle": "christmas_raid:item/bottle_lilac",
     "cork": "christmas_raid:item/bottle_cork",
     "satin": "minecraft:block/quartz_block_top",
-    "seal": "christmas_raid:item/frost_seal"
+    "seal": "christmas_raid:item/frost_seal",
+    "glass": "christmas_raid:item/bottle_glass"
   },
   "elements": [],
   "display": {

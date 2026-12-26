@@ -220,7 +220,6 @@ public final class Show {
             float pulse=(float)(-.32*Math.cos(age*.92)*Math.exp(-age*.32));
             MODEL.render(matrices,ctx.consumers().getBuffer(SLEIGH), (float)t,pulse);
             matrices.pop();
-            SleighTrail.render(ctx,r,t,scale,p,dir);
             if(rel.lengthSquared()<96*96){
                 matrices.push();
                 matrices.translate(rel.x,rel.y+Math.sin(t*.18)*.12-.42,rel.z);
