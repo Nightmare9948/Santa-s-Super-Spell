@@ -31,6 +31,8 @@ public final class Raid implements ModInitializer {
     public static final EntityType<GiftBomb> GIFT = entity("christmas_gift_bomb",EntityType.Builder.<GiftBomb>create(GiftBomb::new,SpawnGroup.MISC).dimensions(.4f,.4f).maxTrackingRange(6).trackingTickInterval(2));
     public static final net.minecraft.particle.SimpleParticleType SLEIGH_SPARK = Registry.register(
             Registries.PARTICLE_TYPE, id("sleigh_spark"), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple());
+    public static final net.minecraft.particle.SimpleParticleType FESTIVE_SPARK = Registry.register(
+            Registries.PARTICLE_TYPE, id("festive_spark"), net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple());
     private static final Map<String,RegistryEntry.Reference<SoundEvent>> SOUNDS = new HashMap<>();
     private static <T extends Entity> EntityType<T> entity(String name, EntityType.Builder<T> builder) {
         return Registry.register(Registries.ENTITY_TYPE,id(name),builder.disableSummon().disableSaving().build(id(name).toString()));

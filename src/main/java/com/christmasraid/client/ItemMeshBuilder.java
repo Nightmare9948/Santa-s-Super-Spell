@@ -6,7 +6,9 @@ import static java.lang.Math.*;
 
 /** Pixel coordinates relative to the centre of the bottom face. Front is +Z. */
 final class ItemMeshBuilder {
-    static final int SATIN=0, CORK=1, SEAL=2, GLASS=3;
+    static final int SATIN=0, CORK=1, SEAL=2, GLASS=3, LIQUID=4;
+    static final double LIQ_X=3.70, LIQ_Z=2.90, LIQ_R=.30, LIQ_Y0=1.95, LIQ_H0=7.05;
+    private static final double LIQ_HIGHLIGHT=7.20;
     private static final int GOLD=0xffffba31, LIGHT=0xffffeb91, BRONZE=0xffb95b13,
             RED=0xffea193a, RUBY=0xff9c102c, WHITE=0xffffffff;
     record V(double x,double y,double z,double nx,double ny,double nz,double u,double v,int color) {}
@@ -118,6 +120,17 @@ final class ItemMeshBuilder {
         }
         return FLUID[FLUID.length-1].color;
     }
+    static int fluidColor(double y){return fluidAt(y);}
+    static int fluidTopColor(){return mix(fluidAt(7.23),WHITE,.12);}
+    static float[][] liquidRing(){
+        double[][] outline=ring(rect(0,LIQ_X,LIQ_Z,LIQ_R,WHITE));
+        float[][] points=new float[outline.length][2];
+        for(int i=0;i<outline.length;i++){
+            points[i][0]=(float)outline[i][0];
+            points[i][1]=(float)outline[i][1];
+        }
+        return points;
+    }
     // Only used to bake the opaque compatibility model, never the transparent shell.
     static int fallbackGlass(double y,boolean edge){
         int glass=edge?EDGE:ICE;
@@ -205,12 +218,12 @@ final class ItemMeshBuilder {
         List<Rect> liquid=new ArrayList<>();
         for(Stop stop:FLUID){
             if(stop.y>=7.18)break;
-            double y=1.95+(stop.y-1.52)*(7.05-1.95)/(7.18-1.52);
-            liquid.add(rect(y,3.70,2.90,.30,fluidAt(stop.y)));
+            double y=LIQ_Y0+(stop.y-1.52)*(LIQ_H0-LIQ_Y0)/(7.18-1.52);
+            liquid.add(rect(y,LIQ_X,LIQ_Z,LIQ_R,fluidColor(stop.y)));
         }
-        liquid.add(rect(7.05,3.70,2.90,.30,fluidAt(7.18)));
-        liquid.add(rect(7.20,3.70,2.90,.30,mix(fluidAt(7.23),WHITE,.12)));
-        loftRect(SATIN,true,liquid.toArray(Rect[]::new));
+        liquid.add(rect(LIQ_H0,LIQ_X,LIQ_Z,LIQ_R,fluidColor(7.18)));
+        liquid.add(rect(LIQ_HIGHLIGHT,LIQ_X,LIQ_Z,LIQ_R,fluidTopColor()));
+        loftRect(LIQUID,true,liquid.toArray(Rect[]::new));
         bottleSeal();
     }
     private void bell(){

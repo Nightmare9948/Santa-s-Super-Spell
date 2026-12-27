@@ -75,6 +75,8 @@
   "christmas_raid.settings.field.camera_mode": "镜头模式",
   "christmas_raid.settings.field.lock_input_during_cutscene": "镜头接管时锁定操作",
   "christmas_raid.settings.field.allow_skip": "允许跳过本地演出",
+  "christmas_raid.settings.field.target_ring_enabled": "落点预警粒子圈",
+  "christmas_raid.settings.field.item_motion_feedback": "手持物品运动惯性反馈",
   "christmas_raid.settings.field.map_cloud_layer": "绘制地图云层",
   "christmas_raid.settings.field.map_cloud_drift": "云层缓慢漂移",
   "christmas_raid.settings.field.sound_mark_volume": "地图选点音量",

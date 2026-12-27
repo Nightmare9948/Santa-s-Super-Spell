@@ -75,6 +75,8 @@
   "christmas_raid.settings.field.camera_mode": "Camera mode",
   "christmas_raid.settings.field.lock_input_during_cutscene": "Lock input when camera takes over",
   "christmas_raid.settings.field.allow_skip": "Allow skipping the local cutscene",
+  "christmas_raid.settings.field.target_ring_enabled": "Target warning particle ring",
+  "christmas_raid.settings.field.item_motion_feedback": "Held item motion feedback",
   "christmas_raid.settings.field.map_cloud_layer": "Show radar clouds",
   "christmas_raid.settings.field.map_cloud_drift": "Drifting clouds",
   "christmas_raid.settings.field.sound_mark_volume": "Map marker volume",

@@ -2,6 +2,7 @@ package com.christmasraid.client;
 
 import com.christmasraid.Raid;
 import com.christmasraid.game.GiftBomb;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
 import net.minecraft.client.render.entity.*;
 import net.minecraft.client.render.model.json.ModelTransformationMode;
@@ -24,5 +25,18 @@ final class GiftRenderer extends EntityRenderer<GiftBomb> {
         items.renderItem(blink?flash:model,ModelTransformationMode.NONE,blink?0x00f000f0:light,OverlayTexture.DEFAULT_UV,stack,buffers,gift.getWorld(),gift.getId());stack.pop();
         super.render(gift,yaw,delta,stack,buffers,light);
     }
-    static void trail(GiftBomb e){if(e.fuse()<0 && e.age%3==0)e.getWorld().addParticle(HolidayParticles.COLORS[(e.getId()+e.age/3)&3],e.getX(),e.getY()+.27,e.getZ(),0,.02,0);}
+    private static final int[] SPARK={0xff5f6d,0x63ff92,0xffd24a,0xffffff};
+    static void trail(GiftBomb e){
+        if(e.fuse()>=0||e.age%3!=0)return;
+        MinecraftClient mc=MinecraftClient.getInstance();
+        int k=(e.getId()+e.age/3)&3, rgb=SPARK[k];
+        Vec3d p=new Vec3d(e.getX(),e.getY()+.28,e.getZ());
+        SleighSpark.emit(Raid.FESTIVE_SPARK,mc,p,new Vec3d(0,.012,0),rgb,1f,.17f,18,.55f,.02f,0f,null);
+        if(((e.age/3)+e.getId())%2==0){
+            double a=e.age*.9+e.getId()*1.7;
+            Vec3d q=p.add(Math.cos(a)*.055,-.075,Math.sin(a)*.055);
+            SleighSpark.emit(Raid.FESTIVE_SPARK,mc,q,new Vec3d(Math.cos(a)*.004,-.002,Math.sin(a)*.004),
+                    k==3?0xffe6b0:rgb,.85f,.085f,11,.45f,.02f,0f,null);
+        }
+    }
 }

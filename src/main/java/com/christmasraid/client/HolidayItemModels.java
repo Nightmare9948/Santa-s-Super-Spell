@@ -47,8 +47,8 @@ public final class HolidayItemModels {
         if(CACHE[slot]==null||CACHE[slot].carrier!=model)CACHE[slot]=bake(model,full,id==BOTTLE);
         return CACHE[slot];
     }
-    private record Smooth(BakedModel carrier,List<BakedQuad> opaqueFaces,List<BakedQuad> glassFaces,
-                          List<BakedQuad> fallbackFaces) implements BakedModel {
+    record Smooth(BakedModel carrier,List<BakedQuad> opaqueFaces,List<BakedQuad> liquidFaces,
+                  List<BakedQuad> glassFaces,List<BakedQuad> fallbackFaces,Sprite liquidSprite) implements BakedModel {
         public List<BakedQuad> getQuads(BlockState state,Direction direction,Random random){return direction==null?fallbackFaces:List.of();}
         public Sprite getParticleSprite(){return carrier.getParticleSprite();}
         public ModelTransformation getTransformation(){return carrier.getTransformation();}
@@ -62,18 +62,25 @@ public final class HolidayItemModels {
         var atlas=MinecraftClient.getInstance().getSpriteAtlas(SpriteAtlasTexture.BLOCK_ATLAS_TEXTURE);
         Sprite[] sprites={atlas.apply(Identifier.ofVanilla("block/quartz_block_top")),atlas.apply(Raid.id("item/bottle_cork")),
                 atlas.apply(Raid.id("item/frost_seal")),atlas.apply(Raid.id("item/bottle_glass"))};
-        List<BakedQuad> opaqueFaces=new ArrayList<>(),glassFaces=new ArrayList<>(),fallbackFaces=new ArrayList<>();
+        List<BakedQuad> opaqueFaces=new ArrayList<>(),liquidFaces=new ArrayList<>(),
+                glassFaces=new ArrayList<>(),fallbackFaces=new ArrayList<>();
+        Sprite liquidSprite=sprites[ItemMeshBuilder.SATIN];
         for(var face:new ItemMeshBuilder(full,bottle).faces()){
             if(face.material()==ItemMeshBuilder.GLASS){
                 glassFaces.add(bakeFace(face,sprites[ItemMeshBuilder.GLASS],false));
                 fallbackFaces.add(bakeFace(face,sprites[ItemMeshBuilder.SATIN],true));
+            }else if(face.material()==ItemMeshBuilder.LIQUID){
+                var quad=bakeFace(face,liquidSprite,false);
+                liquidFaces.add(quad);
+                fallbackFaces.add(quad);
             }else{
                 var quad=bakeFace(face,sprites[face.material()],false);
                 opaqueFaces.add(quad);
                 fallbackFaces.add(quad);
             }
         }
-        return new Smooth(carrier,List.copyOf(opaqueFaces),List.copyOf(glassFaces),List.copyOf(fallbackFaces));
+        return new Smooth(carrier,List.copyOf(opaqueFaces),List.copyOf(liquidFaces),List.copyOf(glassFaces),
+                List.copyOf(fallbackFaces),liquidSprite);
     }
     private static BakedQuad bakeFace(ItemMeshBuilder.Face face,Sprite sprite,boolean fallback){
             int[] data=new int[32];
@@ -112,8 +119,15 @@ public final class HolidayItemModels {
     public static boolean drawBottle(BakedModel model,ItemStack stack,MatrixStack matrices,
                                      VertexConsumer out,VertexConsumerProvider consumers,int light,int overlay){
         if(!(model instanceof Smooth smooth)||smooth.glassFaces.isEmpty())return false;
-        drawFaces(smooth.opaqueFaces,matrices,out,light,overlay);
-        drawFaces(smooth.glassFaces,matrices,consumers.getBuffer(BottleGlassLayer.LAYER),light,overlay);
+        boolean pushed=ItemMotion.pushShell(matrices,ItemMotion.BOTTLE,smooth.carrier);
+        try{
+            drawFaces(smooth.opaqueFaces,matrices,out,light,overlay);
+            if(!ItemMotion.drawLiquid(smooth,matrices,out,light,overlay))
+                drawFaces(smooth.liquidFaces,matrices,out,light,overlay);
+            drawFaces(smooth.glassFaces,matrices,consumers.getBuffer(BottleGlassLayer.LAYER),light,overlay);
+        }finally{
+            if(pushed)matrices.pop();
+        }
         return true;
     }
 
@@ -121,7 +135,12 @@ public final class HolidayItemModels {
     // tint and face direction. Keep its transforms, buffer, glint and world light.
     public static boolean draw(BakedModel model,MatrixStack matrices,VertexConsumer out,int light,int overlay){
         if(!(model instanceof Smooth smooth))return false;
-        drawFaces(smooth.fallbackFaces,matrices,out,light,overlay);
+        boolean pushed=smooth.glassFaces.isEmpty()&&ItemMotion.pushShell(matrices,ItemMotion.BELL,smooth.carrier);
+        try{
+            drawFaces(smooth.fallbackFaces,matrices,out,light,overlay);
+        }finally{
+            if(pushed)matrices.pop();
+        }
         return true;
     }
     private static void drawFaces(List<BakedQuad> faces,MatrixStack matrices,VertexConsumer out,int light,int overlay){

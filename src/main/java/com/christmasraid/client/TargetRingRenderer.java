@@ -17,6 +17,7 @@ final class TargetRingRenderer {
         for(int i=0;i<=64;i++){double angle=(i%64)*Math.TAU/64;COS[i]=Math.cos(angle);SIN[i]=Math.sin(angle);}
     }
     static void render(WorldRenderContext ctx){
+        if(!RaidConfig.client.target_ring_enabled)return;
         var quality=RaidConfig.client.client_fidelity;
         if(quality==RaidConfig.Fidelity.OFF||ctx.matrixStack()==null||ctx.consumers()==null)return;
         int step=quality==RaidConfig.Fidelity.FULL?1:2;

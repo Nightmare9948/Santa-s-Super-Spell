@@ -63,13 +63,14 @@ final class TargetRing {
         ACTIVE.removeIf(r->r.world!=mc.world||r.tick>r.burstEnd+GRACE);
         if(ACTIVE.isEmpty())return;
         var quality=RaidConfig.client.client_fidelity;
+        boolean show=RaidConfig.client.target_ring_enabled;
         var setting=mc.options.getParticles().getValue();
         int divisor=switch(setting){case ALL->1;case DECREASED->2;case MINIMAL->0;};
         Vec3d eye=mc.gameRenderer.getCamera().getPos();
         int budget=BUDGET;
         for(TargetRing r:ACTIVE){
             r.distance=r.mark.squaredDistanceTo(eye);
-            if(quality!=RaidConfig.Fidelity.OFF&&divisor>0&&r.distance<=96*96){
+            if(show&&quality!=RaidConfig.Fidelity.OFF&&divisor>0&&r.distance<=96*96){
                 if(r.flash!=null&&budget>=29){r.shock(mc);budget-=29;}
                 if(r.visible(r.tick)&&r.tick<=r.burstEnd)VISIBLE.add(r);
             }

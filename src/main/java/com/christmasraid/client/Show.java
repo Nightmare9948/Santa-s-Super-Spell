@@ -24,6 +24,7 @@ public final class Show {
     private static final RenderLayer GLOW=RenderLayer.getEntityTranslucentEmissive(Raid.id("textures/entity/sleigh_glow.png"));
     private static Run focus;
     private static Melody song;
+    private static int songWatch, songBirth;
 
     static final class Run {
         private static final double MAX_YAW_STEP=10, YAW_RESPONSE=.5;
@@ -136,12 +137,16 @@ public final class Show {
         RUNS.removeIf(r->r.world!=mc.world||r.tick>r.route.ticks()+1);
         SleighTrail.tick(mc,RUNS);
         updateSong(mc);
+        songWatch++;
     }
     private static void updateSong(MinecraftClient mc){
         if(song!=null&&song.world!=mc.world){song.stopNow();song=null;}
+        // A SoundSystem reset drops the instance without marking it done.
+        if(song!=null&&!song.isDone()&&songWatch-songBirth>4
+                &&!mc.getSoundManager().isPlaying(song))song=null;
         boolean play=RaidConfig.client.sound_melody_enabled&&RaidConfig.client.sound_melody_volume>0
                 &&RUNS.stream().anyMatch(Run::onStage);
-        if(play&&song==null){song=new Melody(mc.world);mc.getSoundManager().play(song);}
+        if(play&&song==null){song=new Melody(mc.world);songBirth=songWatch;mc.getSoundManager().play(song);}
         if(song!=null){
             if(play)song.fade=0;
             else if(song.fade==0)song.fade=1;

@@ -19,6 +19,8 @@ public final class RaidConfig {
         public double trail_guide_seconds = 3.0;
         public Camera camera_mode = Camera.FOLLOW;
         public boolean lock_input_during_cutscene = true, allow_skip = true;
+        public boolean target_ring_enabled = true;
+        public boolean item_motion_feedback = true;
         public boolean void_map_board=true;
         public boolean map_cloud_layer = true, map_cloud_drift = true;
         public double sound_mark_volume = .35, sound_throw_volume = .4, sound_melody_volume = .5;
